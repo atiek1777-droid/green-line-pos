@@ -39,5 +39,68 @@
 <script src="js/ui.js"></script>
 <script src="js/api.js"></script>
 <script src="js/invoice.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  var st = document.createElement('style');
+  st.textContent = '.roll-mode{width:302px !important;max-width:302px !important;margin:0 !important;padding:8px !important;background:#fff !important;} .roll-mode *{max-width:100% !important;} .roll-mode table{width:100% !important;} @media print{#saveRollPdfBtn{display:none !important;}}';
+  document.head.appendChild(st);
+
+  function pickReceipt(){
+    var sels=['#invoice','#receipt','#invoiceCard','#invoice-card','.invoice','.receipt','.invoice-card','.paper','#paper','main','.container'];
+    for(var i=0;i<sels.length;i++){
+      var el=document.querySelector(sels[i]);
+      if(el && (el.innerText||'').indexOf('رقم الفاتورة')>=0) return el;
+    }
+    var all=document.querySelectorAll('div,section,article,main');
+    var best=null,bestLen=1e9;
+    for(var j=0;j<all.length;j++){
+      var t=all[j].innerText||'';
+      if(t.indexOf('رقم الفاتورة')>=0 && t.indexOf('الإجمالي')>=0 && t.length<bestLen){bestLen=t.length;best=all[j];}
+    }
+    return best||document.body;
+  }
+
+  function saveRollPdf(){
+    if(!window.html2canvas||!window.jspdf){alert('المكتبات لم تُحمّل بعد. انتظر ثانية وأعد المحاولة.');return;}
+    var el=pickReceipt();
+    if(!el){alert('لم أجد الفاتورة');return;}
+    var oldStyle = el.getAttribute('style')||'';
+    el.classList.add('roll-mode');
+
+    var hidden=[];
+    var h=el.querySelectorAll('button,.btn,.no-print,.actions,.print-btn');
+    for(var i=0;i<h.length;i++){hidden.push([h[i],h[i].style.display]);h[i].style.display='none';}
+
+    html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true}).then(function(canvas){
+      for(var k=0;k<hidden.length;k++){hidden[k][0].style.display=hidden[k][1];}
+      el.classList.remove('roll-mode');
+      if(oldStyle){el.setAttribute('style',oldStyle);}else{el.removeAttribute('style');}
+
+      var imgW=canvas.width,imgH=canvas.height;
+      var pageW=80;
+      var pageH=Math.max(40, Math.ceil(imgH*pageW/imgW)+2);
+      var jsPDF=window.jspdf.jsPDF;
+      var pdf=new jsPDF({unit:'mm',format:[pageW,pageH],orientation:'portrait'});
+      pdf.addImage(canvas.toDataURL('image/jpeg',0.95),'JPEG',0,0,pageW,pageH-2);
+      var m=(document.body.innerText||'').match(/GL-\d+/);
+      pdf.save('فاتورة-'+(m?m[0]:'roll')+'.pdf');
+    }).catch(function(e){
+      for(var k=0;k<hidden.length;k++){hidden[k][0].style.display=hidden[k][1];}
+      el.classList.remove('roll-mode');
+      if(oldStyle){el.setAttribute('style',oldStyle);}else{el.removeAttribute('style');}
+      alert('فشل إنشاء PDF: '+(e&&e.message||e));
+    });
+  }
+
+  var btn=document.createElement('button');
+  btn.id='saveRollPdfBtn';
+  btn.textContent='💾 حفظ PDF (رول 80 مم)';
+  btn.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99999;background:#0e4d2b;color:#fff;border:none;padding:14px 22px;border-radius:12px;font-size:15px;font-weight:bold;box-shadow:0 6px 18px rgba(0,0,0,.25);font-family:Cairo,Arial,sans-serif;cursor:pointer;';
+  btn.addEventListener('click',saveRollPdf);
+  document.body.appendChild(btn);
+})();
+</script>
 </body>
 </html>
