@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F77F00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="الخط الأخضر">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon-180.png">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<title>نقطة البيع | GREEN LINE</title>
+</head>
+<body class="pos-page">
+<div class="main">
+<div id="shell-top"></div>
+<main class="page" id="page">
+<div class="pos-layout">
+<section class="pos-services" aria-label="الخدمات">
+  <div id="serviceGrid" class="svc-cards"><p class="loading">جارٍ تحميل الخدمات…</p></div>
+  <details class="box" style="margin-top:1rem">
+    <summary>إضافة خدمة مخصصة (اسم وسعر يدوي)</summary>
+    <div class="grid2" style="margin-top:.6rem">
+      <div class="field"><label for="customName">اسم الخدمة</label><input id="customName" maxlength="80" autocomplete="off"></div>
+      <div class="field"><label for="customPrice">السعر</label><input id="customPrice" inputmode="decimal" dir="ltr" autocomplete="off"></div>
+    </div>
+    <p id="customMsg" class="msg" role="alert" hidden></p>
+    <button type="button" class="btn btn-orange" id="customAdd">إضافة للفاتورة</button>
+  </details>
+</section>
+
+<aside class="pos-ticket card" aria-label="الطلب الحالي">
+<form id="posForm" novalidate>
+  <h2>السيارة</h2>
+  <div class="field"><label for="plate">رقم اللوحة</label>
+    <input id="plate" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="مثال: أ ب ج 1234"></div>
+  <div id="vehicleInfo" class="vehicle-info" hidden></div>
+  <div class="grid2">
+    <div class="field"><label for="carType">نوع السيارة <small>(اختياري)</small></label><input id="carType" maxlength="50" autocomplete="off"></div>
+    <div class="field"><label for="phone">الجوال <small>(اختياري)</small></label><input id="phone" type="tel" inputmode="tel" dir="ltr" maxlength="20" autocomplete="off"></div>
+  </div>
+  <div class="field"><span class="label" id="classLabel">فئة السيارة</span>
+    <div class="seg" id="classSeg" role="radiogroup" aria-labelledby="classLabel">
+      <button type="button" role="radio" data-class="small" aria-checked="false">صغيرة</button>
+      <button type="button" role="radio" data-class="medium" aria-checked="true">وسط</button>
+      <button type="button" role="radio" data-class="large" aria-checked="false">كبيرة</button>
+    </div></div>
+
+  <h2>الفاتورة</h2>
+  <div id="cart" class="lines"></div>
+
+  <div class="field" style="margin-top:.8rem"><span class="label" id="empLabel">الموظف المنفّذ</span>
+    <div class="seg" id="employees" role="radiogroup" aria-labelledby="empLabel"><span class="loading">…</span></div></div>
+
+  <div class="field"><span class="label" id="methLabel">طريقة الدفع</span>
+    <div class="seg" id="methodSeg" role="radiogroup" aria-labelledby="methLabel">
+      <button type="button" role="radio" data-method="cash" aria-checked="true">نقدي</button>
+      <button type="button" role="radio" data-method="card" aria-checked="false">بطاقة</button>
+      <button type="button" role="radio" data-method="transfer" aria-checked="false">تحويل</button>
+    </div></div>
+  <label class="check"><input type="checkbox" id="unpaid"> الفاتورة غير مدفوعة (دفع لاحق)</label>
+
+  <div id="freeBox" class="vehicle-info" hidden>
+    <label class="check" style="font-weight:700;margin:0"><input type="checkbox" id="freeWash"> استخدام الغسلة المجانية (ولاء)</label>
+  </div>
+
+  <details class="box" id="discBox">
+    <summary>خصم بكود المدير</summary>
+    <div class="field" style="margin-top:.6rem"><label for="discAmount">قيمة الخصم</label><input id="discAmount" inputmode="decimal" dir="ltr" autocomplete="off"></div>
+    <div class="field"><label for="discCode">كود الخصم</label><input id="discCode" type="password" autocomplete="off" dir="ltr"></div>
+    <div class="field"><label for="discReason">السبب</label><input id="discReason" maxlength="120" autocomplete="off"></div>
+  </details>
+
+  <div class="totals" id="totals" aria-live="polite"></div>
+  <p id="formMsg" class="msg" role="alert" hidden></p>
+  <button class="btn btn-ghost btn-block" id="saveBtn" type="submit">إصدار الفاتورة بدون طباعة</button>
+</form>
+</aside>
+</div>
+</main>
+</div>
+<div class="pos-bar" role="region" aria-label="الإجمالي والإجراءات">
+  <div class="pos-clock" aria-hidden="true"><b id="clockTime">--:--</b><span id="clockDate">--</span></div>
+  <div class="pos-total"><span>الإجمالي</span><b id="barTotal">0.00</b></div>
+  <button type="button" class="btn btn-danger pos-cancel" id="cancelBtn">إلغاء</button>
+  <button type="button" class="btn btn-primary pos-print" id="printBtn">طباعة الفاتورة</button>
+</div>
+<nav id="shell-nav"></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/api.js"></script>
+<script src="js/pos.js"></script>
+</body>
+</html>
