@@ -1,13 +1,13 @@
 /* GREEN LINE - Service Worker
    يخزّن الملفات الثابتة فقط. لا يلمس أي طلب إلى Supabase، فلا تُخزَّن فواتير ولا بيانات مستخدمين. */
-const VERSION = 'gl-v2';
+const VERSION = 'gl-v3';
 const CDN_CACHE = 'gl-cdn-v1';
 const SHELL = [
   'index.html', 'pos.html', 'invoice.html', 'invoices.html', 'vehicles.html', 'services.html', 'employees.html',
-  'expenses.html', 'reports.html', 'settings.html', 'users.html', 'contact.html', 'offline.html',
+  'expenses.html', 'reports.html', 'settings.html', 'users.html', 'backup.html', 'contact.html', 'offline.html',
   'css/app.css', 'manifest.json',
   'js/supabase-config.js', 'js/ui.js', 'js/api.js', 'js/auth.js', 'js/pos.js', 'js/invoice.js', 'js/invoices.js',
-  'js/vehicles.js', 'js/services.js', 'js/employees.js', 'js/expenses.js', 'js/reports.js', 'js/settings.js', 'js/users.js', 'js/contact.js',
+  'js/vehicles.js', 'js/services.js', 'js/employees.js', 'js/expenses.js', 'js/reports.js', 'js/settings.js', 'js/users.js', 'js/backup.js', 'js/contact.js',
   'assets/logo.png', 'assets/logo-mark.png',
   'assets/services/normal.jpg', 'assets/services/wax.jpg', 'assets/services/nano.jpg', 'assets/services/shampoo.jpg',
   'assets/services/interior.jpg', 'assets/services/underbody.jpg', 'assets/services/spray.jpg',
