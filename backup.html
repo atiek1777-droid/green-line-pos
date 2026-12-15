@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F77F00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="الخط الأخضر">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon-180.png">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<title>نسخة احتياطية | GREEN LINE</title>
+</head>
+<body>
+<div class="main">
+<div id="shell-top"></div>
+<main class="page" id="page">
+<h1>نسخة احتياطية</h1>
+<section class="card">
+  <p>يُصدَّر ملف Excel واحد (<code dir="ltr">.xlsx</code>) فيه كل بيانات النظام منذ بداية التشغيل، كل جدول في ورقة منفصلة: الفواتير وبنودها، السيارات والولاء، الموظفون ورواتبهم وسلفهم وخصوماتهم، عمليات الغسيل والعمولات، الخدمات والأسعار، المصروفات، أكواد الخصم واستخداماتها، الإعدادات، المستخدمون، وسجل التدقيق.</p>
+  <p class="hint">التصدير قراءة فقط: يحفظ لك البيانات لتصفّحها أو حفظها أو إعادة إدخالها يدوياً عند الحاجة. <strong>لا يُنشئ نسخة تُستعاد تلقائياً</strong> ولا يحمي من فقدان الوصول إلى مشروع Supabase نفسه.</p>
+  <details class="box">
+    <summary>لحماية حقيقية من فقدان الوصول إلى Supabase</summary>
+    <ul style="margin:.6rem 0 0;padding-inline-start:1.3rem">
+      <li>فعّل النسخ الاحتياطي التلقائي من لوحة Supabase: <strong>Database ← Backups</strong>.</li>
+      <li>احفظ بريد حساب Supabase وكلمة مروره في مكان آمن (وليس على جهاز واحد فقط).</li>
+      <li>صدّر نسخة من هذا الملف بشكل دوري (مثلاً أسبوعياً) واحفظها خارج الجهاز (بريد، تخزين سحابي).</li>
+    </ul>
+  </details>
+  <button class="btn btn-primary btn-block" id="exportBtn" type="button" style="margin-top:1rem">تصدير نسخة Excel الآن</button>
+  <div id="progress" class="hint" style="margin-top:.6rem" aria-live="polite"></div>
+  <p id="backupMsg" class="msg" role="alert" hidden></p>
+</section>
+</main>
+</div>
+<nav id="shell-nav"></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/api.js"></script>
+<script src="js/backup.js"></script>
+</body>
+</html>
