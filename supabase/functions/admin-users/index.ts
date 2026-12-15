@@ -1,7 +1,7 @@
 // GREEN LINE - Edge Function: admin-users
 // إنشاء مستخدمين وتغيير كلمات مرورهم من واجهة المدير، بدون الدخول إلى لوحة Supabase.
 // تعمل بمفتاح service_role داخل الخادم فقط (لا يصل للمتصفح إطلاقاً)، وتسمح فقط للمدير النشط.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const EMAIL_DOMAIN = "greenline.com";
 const cors = {
