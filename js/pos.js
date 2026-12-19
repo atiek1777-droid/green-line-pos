@@ -4,6 +4,7 @@
   var GL = window.GL, $ = GL.$, esc = GL.esc;
   var ctx = await GL.boot({ nav: 'pos' });
   if (!ctx) return;
+  $('#cashierName').textContent = 'كاشير ' + (ctx.profile.username || ctx.profile.full_name || '');
 
   var CL = { small: 'صغيرة', medium: 'وسط', large: 'كبيرة' };
   var required = Number(GL.settings.loyalty_paid_required) || 4;
