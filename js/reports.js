@@ -3,13 +3,14 @@
   var GL = window.GL, $ = GL.$, esc = GL.esc;
   var ctx = await GL.boot({ nav: 'reports', admin: true });
   if (!ctx) return;
-  var last = null;
+  var last = null, mode = 'summary';
   var today = GL.todayStr();
   $('#repFrom').value = today; $('#repTo').value = today;
 
   function setRange(k) {
     var t = GL.todayStr(), f = t, to = t;
-    if (k === 'week') f = GL.addDays(t, -6);
+    if (k === 'yesterday') { f = GL.addDays(t, -1); to = f; }
+    else if (k === 'week') f = GL.addDays(t, -6);
     else if (k === 'month') f = t.slice(0, 8) + '01';
     else if (k === 'lastmonth') {
       var first = t.slice(0, 8) + '01'; to = GL.addDays(first, -1); f = to.slice(0, 8) + '01';
@@ -19,17 +20,61 @@
   GL.$$('[data-range]').forEach(function (b) { b.addEventListener('click', function () { setRange(b.dataset.range); }); });
   $('#repRun').addEventListener('click', run);
 
+  function setMode(m) {
+    mode = m;
+    GL.$$('#repModeSeg button').forEach(function (x) { x.setAttribute('aria-checked', String(x.dataset.mode === m)); });
+    $('#detailFilters').hidden = m !== 'detailed';
+    $('#repOut').hidden = m === 'detailed';
+    $('#repDetailed').hidden = m !== 'detailed';
+  }
+  $('#repModeSeg').addEventListener('click', function (e) { var b = e.target.closest('button[data-mode]'); if (b) setMode(b.dataset.mode); });
+  setMode('summary');
+  ['filterInvNo', 'filterAmountMin', 'filterAmountMax'].forEach(function (id) { $('#' + id).addEventListener('input', renderDetailed); });
+
   async function run() {
     var f = $('#repFrom').value, t = $('#repTo').value, msg = $('#repMsg'), out = $('#repOut'), btn = $('#repRun');
     GL.showMsg(msg, '');
     if (!f || !t || t < f) { GL.showMsg(msg, 'اختر فترة صحيحة'); return; }
-    GL.busy(btn, true, 'جارٍ الحساب…'); out.innerHTML = '<p class="loading">جارٍ إعداد التقرير…</p>';
+    GL.busy(btn, true, 'جارٍ الحساب…'); out.innerHTML = '<p class="loading">جارٍ إعداد التقرير…</p>'; $('#repDetailed').innerHTML = '';
     try {
-      var r = await Promise.all([GL.rpc('report_summary', { p_from: f, p_to: t }), GL.rpc('report_daily', { p_from: f, p_to: t })]);
-      last = { s: r[0], d: r[1] }; render(); $('#repCsv').hidden = false;
+      var r = await Promise.all([
+        GL.rpc('report_summary', { p_from: f, p_to: t }),
+        GL.rpc('report_daily', { p_from: f, p_to: t }),
+        GL.q(GL.sb.from('invoices').select('invoice_no,total,created_at,plate_snapshot,payment_method,payment_status,status')
+          .gte('created_at', GL.zonedStart(f).toISOString())
+          .lt('created_at', GL.zonedStart(GL.addDays(t, 1)).toISOString())
+          .order('created_at', { ascending: false }).limit(5000))
+      ]);
+      last = { s: r[0], d: r[1], detail: r[2] }; render(); renderDetailed(); $('#repCsv').hidden = false;
     } catch (e) { out.innerHTML = ''; GL.showMsg(msg, GL.errText(e)); $('#repCsv').hidden = true; }
     finally { GL.busy(btn, false); }
   }
+
+  function matchesFilters(row) {
+    var qNo = GL.latinDigits($('#filterInvNo').value).trim();
+    if (qNo && String(row.invoice_no).indexOf(qNo) === -1) return false;
+    var min = GL.num($('#filterAmountMin').value), max = GL.num($('#filterAmountMax').value);
+    if (!isNaN(min) && Number(row.total) < min) return false;
+    if (!isNaN(max) && Number(row.total) > max) return false;
+    return true;
+  }
+  function renderDetailed() {
+    if (!last || !last.detail) return;
+    var rows = last.detail.filter(matchesFilters);
+    var sum = rows.reduce(function (a, r) { return a + Number(r.total); }, 0);
+    function badge(r) {
+      if (r.status === 'cancelled') return '<span class="badge red">ملغاة</span>';
+      if (r.payment_status === 'unpaid') return '<span class="badge orange">غير مدفوعة</span>';
+      return '<span class="badge green">مدفوعة</span>';
+    }
+    var h = '<div class="card"><div class="row between"><h2 style="margin:0">الفواتير</h2><span>' + rows.length + ' فاتورة — ' + GL.money(sum) + '</span></div>';
+    h += rows.length ? '<div class="tablewrap"><table><thead><tr><th>رقم الفاتورة</th><th>التاريخ والوقت</th><th>اللوحة</th><th class="num">المبلغ</th><th>الحالة</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><td>' + esc(GL.invoiceLabel(r.invoice_no)) + '</td><td>' + esc(GL.fmtDateTime(r.created_at)) + '</td><td>' + esc(r.plate_snapshot) + '</td><td class="num">' + GL.money(r.total) + '</td><td>' + badge(r) + '</td></tr>'; }).join('') +
+      '</tbody></table></div>' : '<p class="empty">لا توجد فواتير مطابقة للفلاتر.</p>';
+    h += '</div>';
+    $('#repDetailed').innerHTML = h;
+  }
+
   function render() {
     var s = last.s, d = last.d, max = Math.max.apply(null, d.map(function (x) { return Number(x.sales); }).concat([1]));
     var profit = Number(s.net_profit);
@@ -64,6 +109,11 @@
     s.revenue_by_service.forEach(function (x) { rows.push([x.service, x.count, Number(x.revenue)]); });
     rows.push([], ['اليوم', 'الفواتير', 'السيارات', 'المبيعات']);
     last.d.forEach(function (x) { rows.push([x.day, x.invoices_count, x.cars_count, Number(x.sales)]); });
+    rows.push([], ['رقم الفاتورة', 'التاريخ والوقت', 'اللوحة', 'المبلغ', 'الحالة']);
+    (last.detail || []).forEach(function (r) {
+      var st = r.status === 'cancelled' ? 'ملغاة' : (r.payment_status === 'unpaid' ? 'غير مدفوعة' : 'مدفوعة');
+      rows.push([r.invoice_no, r.created_at, r.plate_snapshot, Number(r.total), st]);
+    });
     GL.csv('green-line-report-' + s.from + '_' + s.to + '.csv', rows);
   });
   run();
