@@ -123,7 +123,7 @@
       var s = await GL.sb.auth.getSession();
       var session = s.data && s.data.session;
       if (!session) { location.replace('index.html'); return null; }
-      var profile = await GL.q(GL.sb.from('profiles').select('id,full_name,role,is_active').eq('id', session.user.id).maybeSingle());
+      var profile = await GL.q(GL.sb.from('profiles').select('id,username,full_name,role,is_active').eq('id', session.user.id).maybeSingle());
       if (!profile || !profile.is_active) { fatal('الحساب غير مفعّل', 'اطلب من المدير تفعيل حسابك ثم سجّل الدخول مجدداً.', true); return null; }
       var ctx = { user: session.user, profile: profile, isAdmin: profile.role === 'admin' };
       if (opts.admin && !ctx.isAdmin) { location.replace('pos.html'); return null; }
