@@ -30,6 +30,7 @@
   </div>
   <div class="row">
     <button class="btn btn-ghost btn-sm" data-range="today" type="button">اليوم</button>
+    <button class="btn btn-ghost btn-sm" data-range="yesterday" type="button">أمس</button>
     <button class="btn btn-ghost btn-sm" data-range="week" type="button">آخر 7 أيام</button>
     <button class="btn btn-ghost btn-sm" data-range="month" type="button">هذا الشهر</button>
     <button class="btn btn-ghost btn-sm" data-range="lastmonth" type="button">الشهر الماضي</button>
@@ -37,9 +38,20 @@
     <button class="btn btn-primary" id="repRun" type="button">عرض التقرير</button>
     <button class="btn btn-ghost" id="repCsv" type="button" hidden>تصدير CSV</button>
   </div>
+  <div class="field"><span class="label" id="repModeLabel">طريقة العرض</span>
+    <div class="seg" id="repModeSeg" role="radiogroup" aria-labelledby="repModeLabel">
+      <button type="button" role="radio" data-mode="summary" aria-checked="true">إجمالي فقط</button>
+      <button type="button" role="radio" data-mode="detailed" aria-checked="false">تفصيلي (كل فاتورة: الرقم والمبلغ)</button>
+    </div></div>
+  <div id="detailFilters" class="grid3" hidden>
+    <div class="field"><label for="filterInvNo">رقم الفاتورة</label><input id="filterInvNo" inputmode="numeric" dir="ltr" placeholder="مثال: 12" autocomplete="off"></div>
+    <div class="field"><label for="filterAmountMin">المبلغ من</label><input id="filterAmountMin" inputmode="decimal" dir="ltr" autocomplete="off"></div>
+    <div class="field"><label for="filterAmountMax">المبلغ إلى</label><input id="filterAmountMax" inputmode="decimal" dir="ltr" autocomplete="off"></div>
+  </div>
   <p id="repMsg" class="msg" role="alert" hidden></p>
 </section>
 <div id="repOut"></div>
+<div id="repDetailed"></div>
 </main>
 </div>
 <nav id="shell-nav"></nav>
