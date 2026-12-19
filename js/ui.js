@@ -52,7 +52,7 @@
     var h = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
     return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
   };
-  GL.invoiceLabel = function (no) { return (GL.settings.invoice_prefix || '') + String(no).padStart(6, '0'); };
+  GL.invoiceLabel = function (no) { return 'فاتورة رقم ' + no; };
   GL.barcodeValue = function (no) { return String(no).padStart(8, '0'); };
 
   /* ---------- التاريخ والمنطقة الزمنية ---------- */
