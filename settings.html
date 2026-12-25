@@ -144,6 +144,7 @@
         (c.name?'<span style="color:#666;font-size:12px">'+c.name+'</span>':'')+
         '<a href="'+wa+'" target="_blank" rel="noopener" style="background:#25d366;color:#fff;padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:700;font-family:Cairo,sans-serif;font-size:13px">📱 واتساب</a>'+
         '<a href="'+sms+'" style="background:#0e4d2b;color:#fff;padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:700;font-family:Cairo,sans-serif;font-size:13px">📩 SMS</a>'+
+        '<button type="button" onclick="deleteCustomer(\''+c.phone+'\')" title="حذف الرقم" style="background:#dc2626;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-weight:700;cursor:pointer;font-family:Cairo,sans-serif;font-size:13px">🗑️</button>'+
         '</div>';
     }).join('');
   }
@@ -183,6 +184,26 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
   else init();
+
+  window.deleteCustomer=async function(phone){
+    if(!confirm('حذف رقم العميل '+phone+' من النظام نهائياً؟\n\nسيتم حذف الرقم من كل السيارات والفواتير المرتبطة به.')) return;
+    var sb=window.GL&&window.GL.sb;
+    if(!sb){alert('الخدمة غير متاحة');return;}
+    try{
+      var r=await sb.rpc('delete_customer_phone',{p_phone:phone});
+      if(r.error) throw r.error;
+      // إزالة من القائمة
+      allCustomers=allCustomers.filter(function(c){return c.phone!==phone;});
+      visibleCustomers=visibleCustomers.filter(function(c){return c.phone!==phone;});
+      render();
+      var d=r.data||{};
+      alert('✅ تم حذف الرقم\n\nالسيارات: '+(d.vehicles_updated||0)+'\nالفواتير: '+(d.invoices_updated||0));
+    }catch(e){
+      console.error(e);
+      alert('❌ فشل الحذف: '+(e.message||'خطأ غير معروف'));
+    }
+  };
+
 })();
 </script>
 
